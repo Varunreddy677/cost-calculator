@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Meeting Cost Calculator"
+version = "1.0.0"
+id = "artifacts/meeting-cost"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 23060
+
+[services.development]
+run = "pnpm --filter @workspace/meeting-cost run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/meeting-cost", "run", "build" ]
+publicDir = "artifacts/meeting-cost/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "23060"
+BASE_PATH = "/"

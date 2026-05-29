@@ -1,15 +1,18 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Meeting Cost Calculator API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: meetings
+    description: Meeting operations
+  - name: participants
+    description: Participant operations
 paths:
   /healthz:
     get:
@@ -24,6 +27,114 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /meetings:
+    get:
+      operationId: listMeetings
+      tags: [meetings]
+      summary: List all saved meetings
+      parameters:
+        - name: search
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 50
+        - name: offset
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 0
+      responses:
+        "200":
+          description: List of meetings
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Meeting"
+    post:
+      operationId: createMeeting
+      tags: [meetings]
+      summary: Save a meeting
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MeetingInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Meeting"
+
+  /meetings/stats:
+    get:
+      operationId: getMeetingStats
+      tags: [meetings]
+      summary: Get aggregate meeting stats for the dashboard
+      responses:
+        "200":
+          description: Stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MeetingStats"
+
+  /meetings/{id}:
+    get:
+      operationId: getMeeting
+      tags: [meetings]
+      summary: Get a single meeting with participants
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Meeting detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MeetingDetail"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteMeeting
+      tags: [meetings]
+      summary: Delete a meeting
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +145,152 @@ components:
       required:
         - status
 
+    Participant:
+      type: object
+      required: [id, meetingId, name, hourlyCost, individualCost]
+      properties:
+        id:
+          type: integer
+        meetingId:
+          type: integer
+        name:
+          type: string
+        role:
+          type: ["string", "null"]
+        hourlyCost:
+          type: number
+        individualCost:
+          type: number
+
+    ParticipantInput:
+      type: object
+      required: [name, hourlyCost]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        role:
+          type: string
+        hourlyCost:
+          type: number
+          minimum: 0
+
+    Meeting:
+      type: object
+      required: [id, title, duration, participantCount, totalCost, recommendation, efficiencyScore, createdAt]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        duration:
+          type: integer
+          description: Duration in minutes
+        participantCount:
+          type: integer
+        totalCost:
+          type: number
+        agenda:
+          type: ["string", "null"]
+        recommendation:
+          type: string
+        efficiencyScore:
+          type: integer
+        currency:
+          type: string
+          default: USD
+        createdAt:
+          type: string
+          format: date-time
+
+    MeetingDetail:
+      type: object
+      required: [id, title, duration, participantCount, totalCost, recommendation, efficiencyScore, createdAt, participants]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        duration:
+          type: integer
+        participantCount:
+          type: integer
+        totalCost:
+          type: number
+        agenda:
+          type: ["string", "null"]
+        recommendation:
+          type: string
+        efficiencyScore:
+          type: integer
+        currency:
+          type: string
+          default: USD
+        createdAt:
+          type: string
+          format: date-time
+        participants:
+          type: array
+          items:
+            $ref: "#/components/schemas/Participant"
+
+    MeetingInput:
+      type: object
+      required: [title, duration, participants]
+      properties:
+        title:
+          type: string
+          minLength: 1
+        duration:
+          type: integer
+          minimum: 1
+        agenda:
+          type: string
+        currency:
+          type: string
+          default: USD
+        participants:
+          type: array
+          items:
+            $ref: "#/components/schemas/ParticipantInput"
+
+    MeetingStats:
+      type: object
+      required: [totalMeetings, totalCost, avgCost, avgDuration, avgParticipants, avgEfficiencyScore, totalHoursSpent, costByMonth]
+      properties:
+        totalMeetings:
+          type: integer
+        totalCost:
+          type: number
+        avgCost:
+          type: number
+        avgDuration:
+          type: number
+        avgParticipants:
+          type: number
+        avgEfficiencyScore:
+          type: number
+        totalHoursSpent:
+          type: number
+        costByMonth:
+          type: array
+          items:
+            $ref: "#/components/schemas/MonthlyCost"
+
+    MonthlyCost:
+      type: object
+      required: [month, totalCost, meetingCount]
+      properties:
+        month:
+          type: string
+        totalCost:
+          type: number
+        meetingCount:
+          type: integer
+
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string

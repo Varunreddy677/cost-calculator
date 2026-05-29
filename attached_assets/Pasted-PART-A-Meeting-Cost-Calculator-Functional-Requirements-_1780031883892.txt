@@ -1,0 +1,111 @@
+PART A — Meeting Cost Calculator
+Functional Requirements
+User can add participants dynamically.
+Each participant should have:
+Name
+Role (optional)
+Hourly Cost / Salary
+User enters:
+Meeting Title
+Meeting Duration (in minutes)
+App automatically calculates:
+Individual participant meeting cost
+Total meeting cost
+User can:
+Add participants
+Remove participants
+Edit participant details live
+Cost updates instantly without page refresh.
+Formula
+Individual Cost = (Hourly Cost / 60) × Meeting Duration
+Total Cost = Sum of all participant costs
+PART B — “Is This Meeting Worth It?”
+Functional Requirements
+Add an “Agenda / Purpose” text box.
+Build a simple recommendation engine.
+Recommendation Logic
+Use meeting duration + participant count + total cost + agenda quality.
+Example logic:
+If agenda is empty → “Meeting is NOT recommended”
+If total cost is very high and agenda is too short → “Consider email/slack instead”
+If participant count > 10 → warn about large meetings
+If duration > 90 mins → recommend splitting into sessions
+Otherwise → “Meeting looks reasonable”
+Show:
+Recommendation badge
+Smart suggestions
+Meeting efficiency score (0–100)
+PART C — Save Meeting History
+Functional Requirements
+Save meetings locally in database/storage.
+Display previous meetings in a dashboard/list.
+Each saved meeting should show:
+Title
+Date
+Duration
+Participant count
+Total cost
+Recommendation result
+Add:
+Delete meeting
+View details
+Search/filter meetings
+UI/UX Requirements
+Design
+Modern dashboard style
+Gradient header
+Responsive cards
+Animated transitions
+Dark/light mode toggle
+Mobile-friendly
+Main Sections
+Header/Navbar
+Meeting Form
+Participants Section
+Live Cost Summary
+Recommendation Panel
+Meeting History Dashboard
+Additional Enhancements
+Add these if possible:
+Pie chart for cost distribution
+Currency selector
+Export report as PDF
+Toast notifications
+Form validation
+Loading animations
+Empty state illustrations
+Expected Pages
+1. Home Page
+Meeting calculator form
+Live calculations
+2. History Page
+Previous meetings table/cards
+3. Meeting Details Page
+Full breakdown
+Styling Instructions
+Use:
+Tailwind CSS
+Rounded cards
+Soft shadows
+Professional color palette
+Smooth hover effects
+Icons from Lucide React
+Deliverables
+Generate:
+Complete frontend and backend code
+Proper folder structure
+API routes
+Database setup
+README with setup instructions
+Sample dummy data
+Important
+Ensure calculations are accurate.
+Keep code beginner-friendly and well commented.
+Make the app production-ready.
+Include validation and error handling.
+Use clean component-based architecture.
+At the end, also generate:
+Folder structure
+Setup commands
+How to run locally
+Future improvement suggestions
